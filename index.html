@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bartender Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0e0f;
+  --surface: #1a1a1c;
+  --surface2: #242426;
+  --amber: #d4a853;
+  --amber-dim: #8a6a2a;
+  --cream: #f0e6d0;
+  --cream-dim: #a09070;
+  --red: #c0392b;
+  --green: #27ae60;
+  --blue: #2980b9;
+  --line: #2e2e32;
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HOME ── */
+#home {
+  display: block;
+  min-height: 100vh;
+  padding: 48px 24px 80px;
+  max-width: 540px;
+  margin: 0 auto;
+}
+.home-label {
+  font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--amber); margin-bottom: 16px;
+}
+.home-title {
+  font-family: var(--serif);
+  font-size: 48px; font-weight: 400; line-height: 1.05;
+  color: var(--cream); margin-bottom: 8px;
+}
+.home-title em { font-style: italic; color: var(--amber); }
+.home-sub { font-size: 12px; color: var(--cream-dim); margin-bottom: 40px; letter-spacing: 0.05em; }
+.home-div { width: 48px; height: 1px; background: var(--amber); margin: 20px 0 32px; }
+
+.section-lbl {
+  font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--cream-dim); margin-bottom: 14px;
+}
+
+.deck-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 16px;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative; overflow: hidden;
+}
+.deck-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--amber);
+}
+.deck-card.spirits::before { background: #e67e22; }
+.deck-card.glasses::before { background: #3498db; }
+.deck-card.techniques::before { background: #9b59b6; }
+.deck-card.ingredients::before { background: #27ae60; }
+.deck-card.beer::before { background: #f39c12; }
+.deck-card.mixed::before { background: #e74c3c; }
+.deck-card.ourmenu::before { background: #e74c3c; }
+.deck-card:active { background: var(--surface2); }
+.deck-icon { font-size: 22px; flex-shrink: 0; }
+.deck-body { flex: 1; }
+.deck-name { font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 3px; }
+.deck-count { font-size: 10px; color: var(--amber); letter-spacing: 0.1em; }
+.deck-arrow { color: var(--line); font-size: 18px; }
+
+/* ── QUIZ SCREEN ── */
+.screen { display: none; min-height: 100vh; }
+
+.quiz-wrap {
+  max-width: 540px; margin: 0 auto;
+  padding: 20px 20px 180px;
+}
+
+.back-btn {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--cream-dim); letter-spacing: 0.15em; text-transform: uppercase;
+  padding: 0 0 24px; display: flex; align-items: center; gap: 8px;
+  margin-left: auto;
+}
+.back-btn:hover { color: var(--amber); }
+
+.quiz-eyebrow { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; }
+.quiz-title { font-family: var(--serif); font-size: 32px; font-weight: 400; margin-bottom: 4px; }
+.quiz-divider { width: 40px; height: 1px; background: var(--amber); margin: 14px 0 20px; }
+
+/* filter pills */
+.cat-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
+.cat-btn {
+  background: none; border: 1px solid var(--line);
+  border-radius: 4px; padding: 5px 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+  color: var(--cream-dim); cursor: pointer; transition: all 0.12s;
+}
+.cat-btn.active { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+
+.progress { font-size: 11px; color: var(--cream-dim); margin-bottom: 16px; letter-spacing: 0.08em; }
+
+/* SR progress bar */
+.sr-bar-wrap { height: 3px; background: var(--line); border-radius: 2px; margin-bottom: 20px; }
+.sr-bar { height: 3px; background: var(--amber); border-radius: 2px; transition: width 0.4s; width: 0%; }
+.sr-stats { display: flex; gap: 16px; margin-bottom: 18px; font-size: 10px; letter-spacing: 0.08em; }
+.sr-stat { display: flex; align-items: center; gap: 5px; }
+.sr-dot { width: 7px; height: 7px; border-radius: 50%; }
+.sr-dot.right { background: var(--green); }
+.sr-dot.unsure { background: var(--amber); }
+.sr-dot.wrong { background: var(--red); }
+.sr-stat span { color: var(--cream-dim); }
+
+/* CARD */
+.card-wrap { perspective: 1400px; cursor: pointer; margin-bottom: 20px; }
+.card-inner {
+  position: relative; transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+  border-radius: 14px; height: 38vh; max-height: 280px; min-height: 180px;
+}
+.card-inner.flipped { transform: rotateY(180deg); }
+.card-face {
+  border-radius: 14px; padding: 22px 24px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.card-front {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.card-back {
+  background: var(--surface2);
+  border: 1px solid var(--amber-dim);
+  transform: rotateY(180deg);
+}
+
+.card-section { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
+.card-q {
+  font-family: var(--serif); font-size: 19px; font-weight: 400;
+  line-height: 1.35; flex: 1; display: flex; align-items: center;
+  color: var(--cream);
+}
+.card-hint { font-size: 10px; color: var(--cream-dim); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 16px; }
+
+.card-answer-lbl { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
+.card-a {
+  font-family: var(--serif); font-size: 22px; font-weight: 400;
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  text-align: center; color: var(--cream); line-height: 1.25;
+}
+.card-note { font-size: 10px; color: var(--cream-dim); margin-top: 8px; line-height: 1.4; font-style: italic; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* NAV BUTTONS - fixed */
+.deck-controls {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px 20px 20px;
+  background: linear-gradient(transparent, var(--bg) 25%);
+  z-index: 50;
+}
+.deck-controls-inner { max-width: 540px; margin: 0 auto; }
+
+.nav-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.nav-btn {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 11px 18px;
+  font-family: var(--mono); font-size: 14px;
+  color: var(--cream-dim); cursor: pointer; transition: all 0.12s;
+}
+.nav-btn:active { transform: scale(0.96); }
+.nav-btn.primary {
+  flex: 1; background: var(--amber); border-color: var(--amber);
+  color: var(--bg); font-size: 13px; letter-spacing: 0.05em;
+}
+.nav-btn.primary:hover { background: #e0b860; }
+
+.sr-row { display: flex; gap: 8px; }
+.sr-btn {
+  flex: 1; border: none; border-radius: 8px;
+  padding: 10px 8px; font-family: var(--mono);
+  font-size: 11px; letter-spacing: 0.06em; cursor: pointer;
+  transition: all 0.12s; display: none;
+}
+.sr-btn:active { transform: scale(0.96); }
+.sr-btn.wrong { background: rgba(192,57,43,0.15); color: #e74c3c; border: 1px solid rgba(192,57,43,0.3); }
+.sr-btn.unsure { background: rgba(212,168,83,0.15); color: var(--amber); border: 1px solid rgba(212,168,83,0.3); }
+.sr-btn.right { background: rgba(39,174,96,0.15); color: #2ecc71; border: 1px solid rgba(39,174,96,0.3); }
+
+.extra-row { display: flex; justify-content: center; gap: 20px; margin-top: 6px; }
+.extra-btn {
+  background: none; border: none; cursor: pointer;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--cream-dim); padding: 4px 0;
+}
+.extra-btn:hover { color: var(--amber); }
+
+/* keyboard hint */
+.kbd-hint { text-align: center; font-size: 9px; color: var(--line); letter-spacing: 0.1em; margin-top: 6px; }
+.kbd { display: inline-block; border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; font-size: 9px; color: var(--cream-dim); margin: 0 2px; }
+
+/* ── RESPONSIVE ── */
+/* Base: fit everything in viewport with no scroll */
+.quiz-wrap {
+  max-width: 540px; margin: 0 auto;
+  padding: 16px 16px 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.card-wrap {
+  flex: 1;
+  min-height: 0;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.card-inner {
+  height: 100% !important;
+  max-height: none !important;
+  min-height: 0 !important;
+}
+.card-face {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+.card-q {
+  font-size: clamp(14px, 3.5vw, 22px);
+}
+.card-a {
+  font-size: clamp(14px, 3.5vw, 22px);
+}
+.card-note {
+  font-size: clamp(9px, 2vw, 11px);
+}
+.deck-controls {
+  position: relative;
+  bottom: auto;
+  padding: 6px 0 8px;
+  background: none;
+  flex-shrink: 0;
+}
+.deck-controls-inner {
+  max-width: 540px;
+  margin: 0 auto;
+}
+.nav-btn {
+  padding: clamp(7px, 1.5vh, 11px) clamp(12px, 2vw, 18px);
+  font-size: clamp(12px, 2.5vw, 14px);
+}
+.sr-btn {
+  padding: clamp(6px, 1.2vh, 10px) 4px;
+  font-size: clamp(9px, 2vw, 11px);
+}
+.cat-row {
+  margin-bottom: clamp(6px, 1.5vh, 16px);
+}
+.cat-btn {
+  padding: clamp(3px, 0.8vh, 5px) clamp(8px, 1.5vw, 14px);
+  font-size: clamp(9px, 2vw, 11px);
+}
+.quiz-title {
+  font-size: clamp(20px, 5vw, 32px);
+}
+.quiz-divider {
+  margin: clamp(6px, 1.5vh, 14px) 0 clamp(8px, 2vh, 20px);
+}
+.progress {
+  font-size: clamp(10px, 2vw, 13px);
+  margin-bottom: clamp(6px, 1.5vh, 16px);
+}
+.sr-stats {
+  margin-bottom: clamp(4px, 1vh, 10px);
+}
+.sr-bar-wrap {
+  margin-bottom: clamp(4px, 1vh, 10px);
+}
+.back-btn {
+  padding: 0 0 clamp(8px, 2vh, 20px);
+}
+.extra-row {
+  margin-top: 4px;
+}
+.kbd-hint {
+  display: none;
+}
+/* On wider screens show keyboard hint */
+@media (min-width: 768px) {
+  .kbd-hint { display: block; }
+  .quiz-wrap { padding: 20px 20px 0; }
+  .card-face { padding: 22px 24px; }
+}
+/* Small phones - tighten further */
+@media (max-height: 700px) {
+  .quiz-wrap { padding: 10px 14px 0; }
+  .card-face { padding: 12px 14px; }
+  .quiz-title { font-size: 18px; }
+  .sr-stats { display: none; }
+  .sr-bar-wrap { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home">
+  <div class="home-label">Study Guide</div>
+  <h1 class="home-title">Bartender<br><em>Flashcards</em></h1>
+  <div class="home-div"></div>
+  <p class="home-sub">One question. One answer. Know your craft.</p>
+
+  <div class="section-lbl">Choose a deck</div>
+<div class="deck-card mixed" onclick="showDeck('mixed')">
+    <div class="deck-icon">🎲</div>
+    <div class="deck-body">
+      <div class="deck-name">Mixed — All Categories</div>
+      <div class="deck-count" id="count-mixed">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card" onclick="showDeck('specs')" style="border-left-color:#e67e22">
+    <div class="deck-icon">🍹</div>
+    <div class="deck-body">
+      <div class="deck-name">Cocktail Specs</div>
+      <div class="deck-count" id="count-specs">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card spirits" onclick="showDeck('spirits')">
+    <div class="deck-icon">🥃</div>
+    <div class="deck-body">
+      <div class="deck-name">Spirits & Production</div>
+      <div class="deck-count" id="count-spirits">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card glasses" onclick="showDeck('glasses')">
+    <div class="deck-icon">🍸</div>
+    <div class="deck-body">
+      <div class="deck-name">Glassware</div>
+      <div class="deck-count" id="count-glasses">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card techniques" onclick="showDeck('techniques')">
+    <div class="deck-icon">🧊</div>
+    <div class="deck-body">
+      <div class="deck-name">Techniques & Terms</div>
+      <div class="deck-count" id="count-techniques">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card ingredients" onclick="showDeck('ingredients')">
+    <div class="deck-icon">🍋</div>
+    <div class="deck-body">
+      <div class="deck-name">Ingredients & Mixers</div>
+      <div class="deck-count" id="count-ingredients">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card beer" onclick="showDeck('beer')">
+    <div class="deck-icon">🍺</div>
+    <div class="deck-body">
+      <div class="deck-name">Beer & Wine Basics</div>
+      <div class="deck-count" id="count-beer">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card" onclick="showDeck('coffee')">
+    <div class="deck-icon">☕</div>
+    <div class="deck-body">
+      <div class="deck-name">Coffee</div>
+      <div class="deck-count" id="count-coffee">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+
+  <div class="deck-card" style="--accent:#e74c3c" onclick="showDeck('ourmenu')" >
+    <div class="deck-icon">🍹</div>
+    <div class="deck-body">
+      <div class="deck-name">Our Menu Cocktails</div>
+      <div class="deck-count" id="count-ourmenu">— cards</div>
+    </div>
+    <div class="deck-arrow">›</div>
+  </div>
+    <div class="deck-arrow">›</div>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-wrap">
+    <button class="back-btn" onclick="showHome()">Exit ×</button>
+    <div class="quiz-eyebrow" id="quiz-eyebrow">Spirits & Production</div>
+    <div class="quiz-title" id="quiz-title">Spirits & Production</div>
+    <div class="quiz-divider"></div>
+    <div class="cat-row" id="quiz-cats"></div>
+    <div class="sr-stats">
+      <div class="sr-stat"><div class="sr-dot right"></div><span id="sr-right">0</span></div>
+      <div class="sr-stat"><div class="sr-dot unsure"></div><span id="sr-unsure">0</span></div>
+      <div class="sr-stat"><div class="sr-dot wrong"></div><span id="sr-wrong">0</span></div>
+    </div>
+    <div class="sr-bar-wrap"><div class="sr-bar" id="sr-bar"></div></div>
+    <div class="progress" id="quiz-prog"></div>
+    <div class="card-wrap" onclick="flipCard()">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face card-front" id="card-front"></div>
+        <div class="card-face card-back" id="card-back"></div>
+      </div>
+    </div>
+  </div>
+  <div class="deck-controls">
+    <div class="deck-controls-inner">
+      <div class="nav-row">
+        <button class="nav-btn" onclick="prevCard()">←</button>
+        <button class="nav-btn primary" id="flip-btn" onclick="flipCard()">Flip</button>
+        <button class="nav-btn" onclick="nextCard()">→</button>
+      </div>
+      <div class="sr-row">
+        <button class="sr-btn wrong" id="sr-btn-wrong" onclick="srMark('wrong')">✗ Wrong<br><small>A</small></button>
+        <button class="sr-btn unsure" id="sr-btn-unsure" onclick="srMark('unsure')">~ Unsure<br><small>S</small></button>
+        <button class="sr-btn right" id="sr-btn-right" onclick="srMark('right')">✓ Right<br><small>D</small></button>
+      </div>
+      <div class="extra-row">
+        <button class="extra-btn" onclick="shuffleDeck()">⇄ Shuffle</button>
+        <button class="extra-btn" onclick="resetDeck()">↺ Reset</button>
+      </div>
+      <div class="kbd-hint">
+        <span class="kbd">Space</span> flip &nbsp;
+        <span class="kbd">A</span> wrong &nbsp;
+        <span class="kbd">S</span> unsure &nbsp;
+        <span class="kbd">D</span> right
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── ALL CARDS ──
+const ALL_CARDS = [
+
+  // ── SPIRITS & PRODUCTION ──
+  {cat:'Spirits',q:'What is tequila made from?',a:'Blue agave plant',note:'Only from the Weber blue agave, grown in Jalisco, Mexico.'},
+  {cat:'Spirits',q:'What is the difference between tequila and mezcal?',a:'Tequila = blue agave only. Mezcal = any agave, often smoky.',note:'All tequila is mezcal but not all mezcal is tequila.'},
+  {cat:'Spirits',q:'What is the difference between bourbon and whiskey?',a:'Bourbon is a type of whiskey — must be American, 51%+ corn, aged in new charred oak.',note:'All bourbon is whiskey. Not all whiskey is bourbon.'},
+  {cat:'Spirits',q:'What is Scotch whisky made from?',a:'Malted barley, made in Scotland, aged minimum 3 years.',note:'Note: Scotch drops the "e" — whisky, not whiskey.'},
+  {cat:'Spirits',q:'What is the difference between Scotch and bourbon?',a:'Scotch = Scotland, malted barley, smoky. Bourbon = USA, corn, sweeter and vanilla-forward.',note:''},
+  {cat:'Spirits',q:'What grain is vodka most commonly made from?',a:'Wheat, rye, or potato — varies by producer.',note:'Russian and Polish vodkas often use rye. Potato vodka is creamier.'},
+  {cat:'Spirits',q:'What is gin made from?',a:'Neutral grain spirit flavoured with juniper berries and botanicals.',note:'Juniper must be the dominant flavour by law.'},
+  {cat:'Spirits',q:'What is the difference between gin and vodka?',a:'Both are neutral grain spirits — gin is flavoured with juniper and botanicals, vodka is not.',note:''},
+  {cat:'Spirits',q:'What is rum made from?',a:'Sugarcane juice or molasses.',note:'White rum is unaged or lightly aged. Dark rum is aged longer in oak.'},
+  {cat:'Spirits',q:'What is the difference between white and dark rum?',a:'White rum is young and clean. Dark rum is aged in oak — richer, caramel and vanilla notes.',note:''},
+  {cat:'Spirits',q:'What is Cognac?',a:'French brandy made from grapes, distilled and aged in Limousin oak.',note:'Must come from the Cognac region of France.'},
+  {cat:'Spirits',q:'What does VSOP mean on a Cognac bottle?',a:'Very Superior Old Pale — aged minimum 4 years.',note:'VS = 2 years. VSOP = 4 years. XO = 10 years.'},
+  {cat:'Spirits',q:'What is triple sec?',a:'A sweet, orange-flavoured liqueur — Cointreau is the premium version.',note:'Used in Margaritas, Cosmos, Sidecars.'},
+  {cat:'Spirits',q:'What is Campari?',a:'Italian bitter liqueur made from herbs and fruit — bright red, bittersweet.',note:'Key ingredient in a Negroni and Aperol Spritz substitute.'},
+  {cat:'Spirits',q:'What is Aperol?',a:'Italian aperitivo liqueur — lighter and less bitter than Campari, lower ABV.',note:'Key ingredient in an Aperol Spritz.'},
+  {cat:'Spirits',q:'What is vermouth?',a:'Fortified wine flavoured with botanicals — comes in dry (white) and sweet (red).',note:'Dry vermouth = Martini. Sweet vermouth = Negroni, Manhattan.'},
+  {cat:'Spirits',q:'What is Kahlúa?',a:'Mexican coffee liqueur made from rum, sugar and arabica coffee.',note:'Used in Espresso Martinis and White Russians.'},
+  {cat:'Spirits',q:'What is Amaretto?',a:'Italian almond-flavoured liqueur — sweet, nutty, low ABV.',note:'Often made from apricot kernels not actual almonds.'},
+  {cat:'Spirits',q:'What is the difference between Irish whiskey and Scotch?',a:'Irish = triple distilled, smoother and lighter. Scotch = double distilled, often smoky.',note:'Irish whiskey uses unmalted barley too. Scotch is malted barley only.'},
+  {cat:'Spirits',q:'What is rye whiskey?',a:'American whiskey made from at least 51% rye — spicier and drier than bourbon.',note:'Classic choice for Manhattans and Old Fashioneds.'},
+  {cat:'Spirits',q:'What does ABV mean?',a:'Alcohol By Volume — the percentage of alcohol in a drink.',note:'Spirits typically 37.5–50% ABV. Beer 4–8%. Wine 11–15%.'},
+  {cat:'Spirits',q:'What is a digestif?',a:'An alcoholic drink served after dinner to aid digestion.',note:'Examples: Amaretto, Cognac, Grappa, Fernet, Port.'},
+  {cat:'Spirits',q:'What is an aperitif?',a:'An alcoholic drink served before a meal to stimulate appetite.',note:'Examples: Aperol Spritz, Campari, Vermouth, Champagne.'},
+  {cat:'Spirits',q:'What is prosecco made from?',a:'Glera grapes from the Veneto region of Italy — tank method.',note:'Tank method (Charmat) makes it lighter and fruitier than Champagne.'},
+
+  // ── GLASSWARE ──
+  {cat:'Glassware',q:'What glass is a Martini served in?',a:'Martini (coupe) glass',note:'The V-shaped glass keeps it cold and allows aromas to concentrate.'},
+  {cat:'Glassware',q:'What glass is a Negroni served in?',a:'Rocks glass (Old Fashioned glass)',note:'Also called a lowball glass. Short and wide.'},
+  {cat:'Glassware',q:'What glass is an Old Fashioned served in?',a:'Rocks glass',note:'Same glass as a Negroni — short, wide, heavy base.'},
+  {cat:'Glassware',q:'What glass is a Mojito served in?',a:'Highball glass',note:'Tall glass to accommodate ice, mint and soda.'},
+  {cat:'Glassware',q:'What glass is a Gin & Tonic served in?',a:'Highball or copa (balloon) glass',note:'Copa glass keeps the botanicals fragrant longer.'},
+  {cat:'Glassware',q:'What glass is Champagne served in?',a:'Champagne flute',note:'Tall and narrow to preserve bubbles and showcase the fizz.'},
+  {cat:'Glassware',q:'What glass is an Aperol Spritz served in?',a:'Large wine glass',note:'Filled with plenty of ice — the wide bowl allows the aroma to open.'},
+  {cat:'Glassware',q:'What is a coupe glass used for?',a:'Champagne, Daiquiris, Sidecars, classic cocktails — any drink served up.',note:'The wide bowl lets aromas escape — better for flavour than a flute.'},
+  {cat:'Glassware',q:'What is a highball glass?',a:'A tall glass used for long drinks mixed with a soft drink or soda.',note:'G&T, Mojito, Dark & Stormy, Tom Collins, Paloma.'},
+  {cat:'Glassware',q:'What is a rocks glass?',a:'Short, wide glass for spirits on the rocks or spirit-forward cocktails.',note:'Also called an Old Fashioned glass or lowball glass.'},
+  {cat:'Glassware',q:'What glass is a Margarita served in?',a:'Rocks glass — no floating ice.',note:'At Watercolour always rocks glass. Double strain when pouring.'},
+  {cat:'Glassware',q:'What glass is a Manhattan served in?',a:'Coupe or martini glass — served up, no ice.',note:''},
+  {cat:'Glassware',q:'What glass is an Espresso Martini served in?',a:'Martini glass — chilled.',note:'Always double strain to get the foam layer on top.'},
+  {cat:'Glassware',q:'What glass is a French 75 served in?',a:'Champagne flute',note:''},
+  {cat:'Glassware',q:'What glass is a Whiskey Sour served in?',a:'Rocks glass or coupe — depends on whether it\'s on the rocks or up.',note:''},
+  {cat:'Glassware',q:'What is a shot glass used for?',a:'Measuring and serving single shots of spirit — typically 1oz or 1.5oz.',note:'Also used as a side shot e.g. Porn Star Martini.'},
+  {cat:'Glassware',q:'What glass is beer served in?',a:'Pint glass, pilsner glass, or tulip glass — depends on style.',note:'Lagers = pint or pilsner. Ales = tulip. Belgian = goblet.'},
+  {cat:'Glassware',q:'What is a jigger used for?',a:'Measuring spirits accurately — usually 1oz/2oz or single 1.5oz–2.5oz.',note:''},
+
+  // ── TECHNIQUES & TERMS ──
+  {cat:'Techniques',q:'What does "shaken" mean?',a:'Ingredients are combined with ice in a shaker tin and shaken vigorously.',note:'Used for drinks with citrus, egg white or cream. Aerates and chills.'},
+  {cat:'Techniques',q:'What does "stirred" mean?',a:'Ingredients are combined with ice in a mixing glass and stirred gently.',note:'Used for spirit-forward drinks. Keeps clarity and silky texture.'},
+  {cat:'Techniques',q:'When do you shake vs stir a cocktail?',a:'Shake with citrus, juice, egg or cream. Stir when spirit-forward and clear.',note:'Shaking dilutes and aerates more — not ideal for a Martini or Manhattan.'},
+  {cat:'Techniques',q:'What does "double strain" mean?',a:'Straining through both the cocktail strainer and a fine mesh sieve.',note:'Removes ice chips and fruit pulp — essential for Espresso Martinis.'},
+  {cat:'Techniques',q:'What does "dry shake" mean?',a:'Shaking without ice first — used when a recipe has egg white to build foam.',note:'Then shake again with ice. The foam is much better than shaking with ice.'},
+  {cat:'Techniques',q:'What does "on the rocks" mean?',a:'Served over ice.',note:''},
+  {cat:'Techniques',q:'What does "up" mean?',a:'Served chilled but without ice — strained into a chilled glass.',note:'Martinis and Manhattans are served up.'},
+  {cat:'Techniques',q:'What does "neat" mean?',a:'Spirit served at room temperature with no ice and no mixer.',note:''},
+  {cat:'Techniques',q:'What does "muddle" mean?',a:'Pressing ingredients (mint, fruit, sugar) with a muddler to release flavours.',note:'Don\'t over-muddle mint — bruise gently or it turns bitter.'},
+  {cat:'Techniques',q:'What does "build" mean?',a:'Mixing a drink directly in the glass over ice — no shaker.',note:'Used for Mojitos, G&Ts, Spritz drinks.'},
+  {cat:'Techniques',q:'What does "float" mean?',a:'Gently pouring a spirit over the back of a spoon to layer it on top.',note:'Used in Penicillin for the Islay Scotch float.'},
+  {cat:'Techniques',q:'What is a "tamp" in coffee?',a:'Pressing ground coffee firmly and evenly into the portafilter before brewing.',note:'Creates resistance so water extracts evenly through the grounds.'},
+  {cat:'Techniques',q:'What does "free pour" mean?',a:'Pouring without a jigger, using counting or muscle memory to measure.',note:'Usually 1oz = 4 count at a consistent pour speed.'},
+  {cat:'Techniques',q:'What is "dilution" in cocktails?',a:'Water added to a drink from melting ice during shaking or stirring.',note:'Proper dilution softens alcohol and balances flavour — essential not optional.'},
+  {cat:'Techniques',q:'What is a "portafilter"?',a:'The handle and basket that holds ground coffee in an espresso machine.',note:'Single basket = 1 shot. Double basket = 2 shots.'},
+
+  // ── INGREDIENTS & MIXERS ──
+  {cat:'Ingredients',q:'What is simple syrup?',a:'Equal parts sugar and water, dissolved together.',note:'1:1 ratio is standard. Rich syrup is 2:1 sugar to water — sweeter and thicker.'},
+  {cat:'Ingredients',q:'What is agave syrup?',a:'Natural sweetener from the blue agave plant — sweeter than sugar syrup.',note:'Used in Margaritas instead of simple syrup. 0.5oz goes a long way.'},
+  {cat:'Ingredients',q:'What is Angostura bitters?',a:'Concentrated aromatic bitters made from herbs and spices — a few dashes add complexity.',note:'Used in Old Fashioneds, Manhattans, and many classic cocktails.'},
+  {cat:'Ingredients',q:'What is grenadine?',a:'A sweet, deep red syrup made from pomegranate juice.',note:'Used in Shirley Temples, Tequila Sunrise, and many cocktails.'},
+  {cat:'Ingredients',q:'What is the difference between soda water and tonic?',a:'Soda water is plain carbonated water. Tonic has quinine added — bitter and slightly sweet.',note:'Never substitute one for the other — tonic has a very distinct flavour.'},
+  {cat:'Ingredients',q:'What is ginger beer vs ginger ale?',a:'Ginger beer is fermented, spicier and more intense. Ginger ale is milder and sweeter.',note:'Moscow Mule and Dark & Stormy need ginger beer, not ginger ale.'},
+  {cat:'Ingredients',q:'What is Cointreau?',a:'Premium French triple sec — orange liqueur, clear, dry and aromatic.',note:'Used in Margaritas, Sidecars, Cosmopolitans. Better than generic triple sec.'},
+  {cat:'Ingredients',q:'What is crème de cassis?',a:'Sweet French blackcurrant liqueur — used in Kir and Kir Royale.',note:''},
+  {cat:'Ingredients',q:'What is crème de mûre?',a:'Blackberry liqueur — used in a Bramble.',note:'Drizzled on top, not stirred in.'},
+  {cat:'Ingredients',q:'What is Passoa?',a:'Passion fruit liqueur — key ingredient in a Porn Star Martini.',note:''},
+  {cat:'Ingredients',q:'What is honey-ginger syrup?',a:'Honey diluted with water and infused with ginger — used in a Penicillin.',note:'Makes the sweetener for the drink. The smoky Scotch floats on top.'},
+  {cat:'Ingredients',q:'What juice is in a Tequila Sunrise?',a:'Orange juice and grenadine — the grenadine sinks to create the sunrise effect.',note:'Never stir — let the grenadine settle naturally.'},
+  {cat:'Ingredients',q:'What does "fresh" mean when a recipe calls for fresh citrus?',a:'Juice squeezed to order — never from a bottle.',note:'Fresh citrus is non-negotiable in serious cocktail bars. It makes a huge difference.'},
+  {cat:'Ingredients',q:'What is an egg white used for in cocktails?',a:'Creates a silky, frothy texture and foam layer — no eggy flavour.',note:'Used in Whiskey Sours, Clover Club, Amaretto Sour. Always dry shake first.'},
+
+  
+  // ── WATERCOLOUR MENU COCKTAILS ──
+  {cat:'Our Menu',q:"What are the ingredients in an Otto's Negroni?",a:'1oz Otto\'s Vermouth · 1oz Campari · 1oz Gin',note:'Equal parts — stir with ice, strain over large cube. Orange peel garnish.'},
+  {cat:'Our Menu',q:"What glass is the Otto's Negroni served in?",a:'Rocks glass',note:'With a large ice cube and orange peel garnish.'},
+  {cat:'Our Menu',q:"What are the ingredients in an Athenian Spritz?",a:'2oz Otto\'s Vermouth · Prosecco · Tonic',note:'Build over ice. Confirm exact Prosecco split with trainer.'},
+  {cat:'Our Menu',q:'What glass is the Athenian Spritz served in?',a:'Large wine glass over ice',note:''},
+  {cat:'Our Menu',q:'What are the ingredients in a Pomegranate Margarita?',a:'1.5oz Tequila · 0.75oz Lime · 0.5oz Agave · 0.5oz Cointreau · Pomegranate juice',note:'Confirm pomegranate juice amount with trainer. Salt rim.'},
+  {cat:'Our Menu',q:'What glass is the Pomegranate Margarita served in?',a:'Rocks glass — salt rim',note:''},
+  {cat:'Our Menu',q:'What are the three cocktails on the Watercolour menu?',a:"Otto's Negroni · Athenian Spritz · Pomegranate Margarita",note:'All 3oz serves.'},
+  {cat:'Our Menu',q:"What makes Otto's Negroni different from a classic Negroni?",a:"Uses Otto's Vermouth instead of standard sweet vermouth",note:"Otto's is the house vermouth — ask your trainer about its flavour profile."},
+
+
+  // ── COCKTAIL SPECS ──
+  {cat:'Specs',q:'Negroni',a:'1oz Gin · 1oz Campari · 1oz Sweet Vermouth',note:'Stir · Rocks glass · Orange peel · 1:1:1'},
+  {cat:'Specs',q:'Espresso Martini',a:'1.75oz Vodka · 1oz Espresso · 0.75oz Kahlúa · 0.25oz Sugar Syrup',note:'Shake hard · Martini glass · 3 coffee beans'},
+  {cat:'Specs',q:'Aperol Spritz',a:'3oz Prosecco · 2oz Aperol · Splash soda',note:'Build · Large wine glass · Orange slice · 3:2:1'},
+  {cat:'Specs',q:'Gin & Tonic',a:'1.75oz Gin · 5oz Tonic water',note:'Build · Highball · Lime wedge · 1:3'},
+  {cat:'Specs',q:'Old Fashioned',a:'2oz Bourbon or Rye · 1 sugar cube · 2 dashes Angostura bitters',note:'Stir · Rocks glass · Orange peel + cherry'},
+  {cat:'Specs',q:'Margarita',a:'1.75oz Tequila Blanco · 0.75oz Cointreau · 0.75oz Lime juice',note:'Shake · Coupe or rocks · Salt rim + lime · 2:1:1'},
+  {cat:'Specs',q:'Mojito',a:'1.75oz White Rum · 0.75oz Lime juice · 0.5oz Sugar syrup · Mint · Soda',note:'Build · Highball · Mint sprig + lime wheel'},
+  {cat:'Specs',q:'Daiquiri',a:'2oz White Rum · 0.75oz Lime juice · 0.5oz Sugar syrup',note:'Shake · Coupe · Lime wheel · 4:2:1'},
+  {cat:'Specs',q:'Cosmopolitan',a:'1.5oz Citrus Vodka · 0.5oz Cointreau · 1oz Cranberry juice · 0.5oz Lime juice',note:'Shake · Martini glass · Flamed orange peel'},
+  {cat:'Specs',q:'Manhattan',a:'2oz Rye or Bourbon · 1oz Sweet Vermouth · 2 dashes Angostura bitters',note:'Stir · Coupe · Maraschino cherry · 2:1'},
+  {cat:'Specs',q:'Whiskey Sour',a:'1.75oz Bourbon · 0.75oz Lemon juice · 0.5oz Sugar syrup · 1 egg white',note:'Dry shake then shake · Rocks or coupe · Orange + cherry'},
+  {cat:'Specs',q:'Dry Martini',a:'2.5oz Gin · 0.5oz Dry Vermouth',note:'Stir · Martini glass · Lemon twist or olive · 5:1'},
+  {cat:'Specs',q:'French 75',a:'1oz Gin · 0.5oz Lemon juice · 0.25oz Sugar syrup · 2oz Champagne',note:'Shake gin/lemon/sugar · Flute · Lemon twist'},
+  {cat:'Specs',q:'Dark & Stormy',a:'2oz Dark Rum · 4oz Ginger beer · 0.5oz Lime juice',note:'Build · Highball · Lime wedge + candied ginger'},
+  {cat:'Specs',q:'Penicillin',a:'1.75oz Blended Scotch · 0.75oz Lemon juice · 0.75oz Honey-ginger syrup · 0.25oz Islay Scotch (float)',note:'Shake blended Scotch · Rocks glass · Float Islay · Candied ginger'},
+  {cat:'Specs',q:'Paloma',a:'1.75oz Tequila Blanco · 3.5oz Grapefruit soda · 0.5oz Lime juice · Pinch salt',note:'Build · Highball · Salt rim + grapefruit wedge'},
+  {cat:'Specs',q:'Sidecar',a:'1.75oz Cognac · 0.75oz Cointreau · 0.75oz Lemon juice',note:'Shake · Coupe · Sugar rim + orange peel · 2:1:1'},
+  {cat:'Specs',q:'Bramble',a:'1.75oz Gin · 0.75oz Lemon juice · 0.5oz Sugar syrup · 0.5oz Crème de mûre (drizzle)',note:'Shake gin/lemon/sugar · Rocks over crushed ice · Drizzle crème de mûre'},
+  {cat:'Specs',q:'Tom Collins',a:'1.75oz Gin · 0.75oz Lemon juice · 0.5oz Sugar syrup · Soda',note:'Shake then top · Collins glass · Lemon + cherry'},
+  {cat:'Specs',q:'Porn Star Martini',a:'1.75oz Vanilla Vodka · 0.75oz Passoa · 0.75oz Passion fruit · 0.5oz Vanilla syrup · Prosecco shot (side)',note:'Shake · Martini glass · Passion fruit half + Prosecco on side'},
+  {cat:'Specs',q:'Kir Royale',a:'4oz Champagne · 0.5oz Crème de cassis',note:'Build · Flute · Add cassis first then Champagne · 8:1'},
+  {cat:'Specs',q:'Bellini',a:'3.5oz Prosecco · 1.75oz White peach purée',note:'Build · Flute · Add purée first then Prosecco · 2:1'},
+  {cat:'Specs',q:'Clover Club',a:'1.75oz Gin · 0.75oz Lemon juice · 0.5oz Sugar syrup · 6 raspberries · 1 egg white',note:'Dry shake then shake · Coupe · Fresh raspberries'},
+  // ── WATERCOLOUR MENU SPECS ──
+  {cat:'Specs',q:"Otto's Negroni",a:"1oz Otto's Vermouth · 1oz Campari · 1oz Gin",note:'Stir · Rocks glass · Orange peel · 1:1:1'},
+  {cat:'Specs',q:'Athenian Spritz',a:"2.5oz Otto's Vermouth · Prosecco · Tonic",note:'Build · Large wine glass · Confirm Prosecco split with trainer'},
+  {cat:'Specs',q:'Caesar',a:'1.5oz Vodka · 4oz Clamato juice · 2 dashes Worcestershire · 2 dashes Tabasco · Pinch celery salt · Pinch pepper',note:'Build · Highball · Celery salt rim · Celery stalk + lime wedge'},
+  {cat:'Specs',q:'Pomegranate Margarita',a:'1.5oz Tequila · 0.75oz Lime juice · 0.5oz Agave · 0.5oz Cointreau · Pomegranate juice',note:'Shake · Double strain · Rocks glass · Salt rim · No floating ice'},
+
+  // ── BEER & WINE BASICS ──
+  {cat:'Beer & Wine',q:'What is the difference between lager and ale?',a:'Lager = bottom-fermented, cold, crisp and clean. Ale = top-fermented, warmer, more complex.',note:'Most popular beers (Peroni, Heineken, Corona) are lagers.'},
+  {cat:'Beer & Wine',q:'What is a stout?',a:'A dark, roasted ale — coffee and chocolate notes, creamy texture.',note:'Guinness is the most famous stout.'},
+  {cat:'Beer & Wine',q:'What is an IPA?',a:'India Pale Ale — hoppy, bitter, aromatic. Higher ABV than standard ales.',note:'The hops give strong floral, citrus or pine aromas.'},
+  {cat:'Beer & Wine',q:'What is Peroni?',a:'Italian lager — light, crisp and clean. 5.1% ABV.',note:'Peroni Nastro Azzurro is the premium version.'},
+  {cat:'Beer & Wine',q:'What is Leffe Brune?',a:'Belgian dark abbey ale — rich, malty with caramel and dark fruit notes. 6.5% ABV.',note:'Brewed by monks\' tradition. Much fuller than a lager.'},
+  {cat:'Beer & Wine',q:'What is the difference between red and white wine?',a:'Red = made with skin contact, gives tannin and colour. White = no skin contact, lighter and crisper.',note:''},
+  {cat:'Beer & Wine',q:'What are tannins?',a:'Natural compounds from grape skins that create a drying, grippy sensation on the palate.',note:'High tannin = Barolo, Cabernet. Low tannin = Pinot Noir, Gamay.'},
+  {cat:'Beer & Wine',q:'What does "dry" mean in wine?',a:'No residual sugar — the opposite of sweet.',note:'Most table wines are dry. Bone dry = zero sugar. Off-dry = a little sweet.'},
+  {cat:'Beer & Wine',q:'What is rosé wine?',a:'Made from red grapes with brief skin contact — gives colour without full tannin.',note:'Provence rosé (like Whispering Angel) is dry and pale pink.'},
+  {cat:'Beer & Wine',q:'What is the difference between Champagne and Prosecco?',a:'Champagne = France, traditional method, complex. Prosecco = Italy, tank method, lighter and fruitier.',note:'Champagne is aged on lees for extra complexity. Prosecco is made for drinking young.'},
+  {cat:'Beer & Wine',q:'What does "vintage" mean on a wine label?',a:'The year the grapes were harvested.',note:'NV (non-vintage) = blended from multiple years. Common in Champagne.'},
+  {cat:'Beer & Wine',q:'What is a fortified wine?',a:'Wine with added spirit (usually brandy) to increase ABV — e.g. Port, Sherry, Vermouth.',note:''},
+
+  // ── COFFEE ──
+  {cat:'Coffee',q:'What is an espresso?',a:'1oz (single shot) of concentrated coffee — brewed under pressure.',note:'Short button = single shot (~1oz). Long button = lungo (~2oz).'},
+  {cat:'Coffee',q:'How do you make an espresso?',a:'Grind → tamp → lock portafilter → select single short button.',note:'Served in a small white espresso cup. 1 shot = ~1oz.'},
+  {cat:'Coffee',q:'What is the difference between a single and double espresso?',a:'Single = 1 shot (~1oz). Double = 2 shots (~2oz) using the double portafilter basket.',note:'Double uses a different portafilter basket — wider.'},
+  {cat:'Coffee',q:'What is an Americano?',a:'1–2 shots espresso + hot water to fill the cup.',note:'Ratio: 1 shot + 3–4oz hot water. Weaker than espresso, stronger than filter coffee.'},
+  {cat:'Coffee',q:'How do you make an Americano?',a:'Pull espresso shot → add hot water on top.',note:'Always add water after the shot, not before — preserves the crema.'},
+  {cat:'Coffee',q:'What is a cappuccino?',a:'Equal thirds: 1 shot espresso + steamed milk + thick milk foam.',note:'Ratio: 1/3 espresso · 1/3 steamed milk · 1/3 foam. Served in a 6oz cup.'},
+  {cat:'Coffee',q:'How do you make a cappuccino?',a:'Pull shot → steam milk to 60°C with lots of air → pour milk then spoon foam on top.',note:'The foam should be thick and dry — more air than a latte.'},
+  {cat:'Coffee',q:'What is the milk ratio for a cappuccino?',a:'1/3 espresso · 1/3 steamed milk · 1/3 foam',note:'About 4oz total in a 6oz cup.'},
+  {cat:'Coffee',q:'What is a latte?',a:'1–2 shots espresso + lots of steamed milk + thin layer of foam.',note:'Ratio: 1 shot + 6–8oz steamed milk. Much more milk than a cappuccino.'},
+  {cat:'Coffee',q:'How do you make a latte?',a:'Pull shot → steam milk to 60°C with minimal air → pour gently over shot.',note:'Foam is thin and silky — not thick like a cappuccino. Can do latte art.'},
+  {cat:'Coffee',q:'What is the milk ratio for a latte?',a:'1 shot espresso + 6–8oz steamed milk + thin foam layer on top',note:'Much milkier than a cappuccino — foam is just a thin layer, not a third.'},
+  {cat:'Coffee',q:'What is the difference between a latte and a cappuccino?',a:'Latte = more milk, thin foam. Cappuccino = equal thirds, thick dry foam.',note:'Cappuccino is smaller and stronger. Latte is larger and creamier.'},
+  {cat:'Coffee',q:'What is a macchiato?',a:'1 shot espresso + just a dollop of steamed milk foam on top.',note:'Macchiato means "stained" in Italian — just a stain of milk.'},
+  {cat:'Coffee',q:'How do you make a macchiato?',a:'Pull espresso shot → add a small spoonful of foam on top only.',note:'No steamed milk — just foam. Served in an espresso cup.'},
+  {cat:'Coffee',q:'What is the difference between a macchiato and a cappuccino?',a:'Macchiato = espresso + tiny foam only. Cappuccino = equal thirds espresso, milk and foam.',note:'Macchiato is much smaller and more espresso-forward.'},
+  {cat:'Coffee',q:'What temperature should you steam milk to?',a:'Around 60–65°C — warm but not scalding.',note:'Too hot (above 70°C) burns the milk and loses sweetness.'},
+  {cat:'Coffee',q:'What is the difference between steaming and frothing milk?',a:'Steaming = heating milk with some air for silky texture. Frothing = lots of air for thick foam.',note:'Latte = steam. Cappuccino = froth. Both use the steam wand.'},
+  {cat:'Coffee',q:'How do you use the steam wand?',a:'Submerge tip just below surface → angle jug → introduce air briefly → then heat to 60°C.',note:'Keep tip near surface at first to aerate, then plunge deeper to heat and swirl.'},
+  {cat:'Coffee',q:'What is decaf coffee?',a:'Coffee made from beans that have had most of the caffeine removed.',note:'Usually a different grind or portafilter at the machine — confirm with trainer.'},
+  {cat:'Coffee',q:'What is the order of layers in a cappuccino?',a:'Espresso first → steamed milk → foam spooned on top.',note:''},
+
+  {cat:'Coffee',q:'What is a flat white?',a:'2 shots espresso + steamed milk, thin microfoam layer — smaller and stronger than a latte.',note:'Ratio: 2 shots + 4oz steamed milk. Originated in Australia/New Zealand.'},
+  {cat:'Coffee',q:'What is an Irish Coffee?',a:'Coffee + 1.5oz Irish whiskey + sugar + lightly whipped cream floated on top.',note:'The cream floats — never stir it in. Drink the coffee through the cream.'},
+  {cat:'Coffee',q:'What is tamping?',a:'Pressing coffee grounds firmly and evenly into the portafilter before brewing.',note:'Creates even resistance so water extracts consistently. Use flat even pressure.'},
+
+];
+
+// ── STATE ──
+const DECKS = {
+  spirits:    { label: 'Spirits & Production', cats: ['Spirits'] },
+  glasses:    { label: 'Glassware',            cats: ['Glassware'] },
+  techniques: { label: 'Techniques & Terms',   cats: ['Techniques'] },
+  ingredients:{ label: 'Ingredients & Mixers', cats: ['Ingredients'] },
+  beer:       { label: 'Beer & Wine Basics',   cats: ['Beer & Wine'] },
+  specs:      { label: 'Cocktail Specs',         cats: ['Specs'] },
+  coffee:     { label: 'Coffee',                cats: ['Coffee'] },
+  ourmenu:    { label: 'Our Menu Cocktails',    cats: ['Our Menu'] },
+  mixed:      { label: 'Mixed — All',          cats: ['Spirits','Glassware','Techniques','Ingredients','Beer & Wine','Our Menu','Coffee','Specs'] },
+};
+
+let state = {
+  deckId: null,
+  allItems: [],
+  order: [],
+  pos: 0,
+  flipped: false,
+  section: 'All',
+  sr: {},  // { idx: 'right'|'wrong'|'unsure' }
+};
+
+function initCounts() {
+  const saved = loadProgress();
+  Object.entries(DECKS).forEach(([id, deck]) => {
+    const count = ALL_CARDS.filter(c => deck.cats.includes(c.cat)).length;
+    const el = document.getElementById('count-' + id);
+    if (!el) return;
+    if (saved && saved.deckId === id) {
+      const done = Object.keys(saved.sr || {}).length;
+      const right = Object.values(saved.sr || {}).filter(v => v === 'right').length;
+      el.textContent = count + ' cards · ' + right + '/' + done + ' done ↩';
+      el.style.color = 'var(--amber)';
+    } else {
+      el.textContent = count + ' cards';
+    }
+  });
+}
+
+function showHome() {
+  saveProgress();
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('quiz-screen').style.display = 'none';
+}
+
+function showDeck(deckId) {
+  const deck = DECKS[deckId];
+  state.deckId = deckId;
+  state.allItems = ALL_CARDS.filter(c => deck.cats.includes(c.cat));
+  state.order = state.allItems.map((_,i) => i);
+  state.flipped = false;
+
+  // Restore saved progress if same deck
+  const saved = loadProgress();
+  if (saved && saved.deckId === deckId) {
+    state.sr = saved.sr || {};
+    state.pos = Math.min(saved.pos || 0, state.allItems.length - 1);
+    state.section = saved.section || 'All';
+  } else {
+    state.pos = 0;
+    state.section = 'All';
+    state.sr = {};
+  }
+
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('quiz-eyebrow').textContent = deck.label;
+  document.getElementById('quiz-title').textContent = deck.label;
+
+  buildCats(deck);
+  renderCard();
+  srUpdateProgress();
+  srShowButtons(false);
+  document.getElementById('flip-btn').textContent = 'Flip';
+}
+
+function getFiltered() {
+  if (state.section === 'All') return state.order;
+  return state.order.filter(i => state.allItems[i].cat === state.section);
+}
+
+function buildCats(deck) {
+  const el = document.getElementById('quiz-cats');
+  el.innerHTML = '';
+  const cats = ['All', ...new Set(deck.cats)];
+  // if mixed, show all unique cats
+  const availableCats = ['All', ...new Set(state.allItems.map(c => c.cat))];
+  availableCats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (state.section === c ? ' active' : '');
+    btn.textContent = c;
+    btn.onclick = () => {
+      state.section = c;
+      state.pos = 0;
+      state.flipped = false;
+      document.getElementById('card-inner').classList.remove('flipped');
+      document.getElementById('flip-btn').textContent = 'Flip';
+      srShowButtons(false);
+      buildCats(deck);
+      renderCard();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function renderCard() {
+  const list = getFiltered();
+  if (!list.length) return;
+  if (state.pos >= list.length) state.pos = 0;
+  const card = state.allItems[list[state.pos]];
+
+  document.getElementById('quiz-prog').textContent = (state.pos + 1) + ' / ' + list.length;
+
+  document.getElementById('card-front').innerHTML = `
+    <div class="card-section">${card.cat}</div>
+    <div class="card-q">${card.q}</div>
+    <div class="card-hint">↑ Tap to reveal</div>`;
+
+  const coffeeDiag = card.cat === 'Coffee' ? getCoffeeDiagram(card.q) : '';
+  const cocktailDiag = card.cat === 'Specs' ? cocktailDiagram(card.q) : '';
+  const glassDiag = card.cat === 'Glassware' ? glasswareDiagram(card.q) : '';
+  const diagram = coffeeDiag || cocktailDiag || glassDiag;
+
+  if (card.cat === 'Specs' && COCKTAIL_STEPS[card.q]) {
+    const steps = COCKTAIL_STEPS[card.q];
+    const stepsHtml = steps.map((s,i) => `<div style="display:flex;gap:8px;margin-bottom:5px;font-size:clamp(10px,2.2vw,12px);line-height:1.25"><span style="color:var(--amber);font-weight:600;flex-shrink:0">${i+1}.</span><span style="color:var(--cream)">${s}</span></div>`).join('');
+    document.getElementById('card-back').innerHTML = `
+      <div class="card-answer-lbl">${card.q}</div>
+      <div style="display:flex;gap:12px;flex:1;min-height:0;overflow:hidden">
+        ${diagram ? `<div style="flex-shrink:0;opacity:0.95;align-self:flex-start">${diagram}</div>` : ''}
+        <div style="flex:1;overflow:hidden">${stepsHtml}</div>
+      </div>
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08)">
+        ${card.note ? `<div style="font-size:10px;color:rgba(200,180,140,0.6);letter-spacing:0.04em;margin-bottom:3px">※ ${card.note}</div>` : ''}
+        <div style="font-size:11px;color:rgba(220,200,160,0.85);letter-spacing:0.03em;font-weight:500">${card.a}</div>
+      </div>`;
+  } else {
+    document.getElementById('card-back').innerHTML = `
+      <div class="card-answer-lbl">Answer</div>
+      <div style="display:flex;align-items:center;gap:14px;flex:1;min-height:0">
+        ${diagram ? `<div style="flex-shrink:0;opacity:0.95">${diagram}</div>` : ''}
+        <div class="card-a" style="text-align:left;justify-content:center;font-size:${diagram ? '14px' : '22px'};line-height:1.5">${card.a}</div>
+      </div>
+      ${card.note ? `<div class="card-note">※ ${card.note}</div>` : ''}`;
+  }
+}
+
+function flipCard() {
+  state.flipped = !state.flipped;
+  document.getElementById('card-inner').classList.toggle('flipped', state.flipped);
+  document.getElementById('flip-btn').textContent = state.flipped ? 'Hide' : 'Flip';
+  srShowButtons(state.flipped);
+}
+
+function nextCard() {
+  const list = getFiltered();
+  state.pos = (state.pos + 1) % list.length;
+  state.flipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('flip-btn').textContent = 'Flip';
+  srShowButtons(false);
+  setTimeout(renderCard, 460);
+}
+
+function prevCard() {
+  const list = getFiltered();
+  state.pos = (state.pos - 1 + list.length) % list.length;
+  state.flipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('flip-btn').textContent = 'Flip';
+  srShowButtons(false);
+  setTimeout(renderCard, 460);
+}
+
+function shuffleDeck() {
+  const a = [...state.order];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  state.order = a;
+  state.pos = 0;
+  state.flipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('flip-btn').textContent = 'Flip';
+  srShowButtons(false);
+  renderCard();
+}
+
+function resetDeck() {
+  state.order = state.allItems.map((_,i) => i);
+  state.pos = 0;
+  state.flipped = false;
+  state.section = 'All';
+  state.sr = {};
+  clearProgress();
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('flip-btn').textContent = 'Flip';
+  srShowButtons(false);
+  buildCats(DECKS[state.deckId]);
+  renderCard();
+  srUpdateProgress();
+}
+
+// ── SPACED REPETITION ──
+function srShowButtons(show) {
+  ['wrong','unsure','right'].forEach(k => {
+    document.getElementById('sr-btn-' + k).style.display = show ? 'flex' : 'none';
+  });
+}
+
+// ── PERSISTENCE ──
+function saveProgress() {
+  try {
+    const data = {
+      deckId: state.deckId,
+      sr: state.sr,
+      pos: state.pos,
+      section: state.section,
+      savedAt: Date.now()
+    };
+    localStorage.setItem('bartender_quiz_progress', JSON.stringify(data));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('bartender_quiz_progress');
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem('bartender_quiz_progress'); } catch(e) {}
+}
+
+function srMark(result) {
+  const list = getFiltered();
+  const idx = list[state.pos];
+  state.sr[idx] = result;
+  srUpdateProgress();
+  saveProgress();
+  nextCard();
+}
+
+function srUpdateProgress() {
+  const vals = Object.values(state.sr);
+  const right = vals.filter(v => v === 'right').length;
+  const wrong = vals.filter(v => v === 'wrong').length;
+  const unsure = vals.filter(v => v === 'unsure').length;
+  const total = state.allItems.length;
+
+  document.getElementById('sr-right').textContent = right;
+  document.getElementById('sr-wrong').textContent = wrong;
+  document.getElementById('sr-unsure').textContent = unsure;
+
+  const pct = total > 0 ? (right / total * 100) : 0;
+  document.getElementById('sr-bar').style.width = pct + '%';
+}
+
+
+// ── COFFEE DIAGRAMS ──
+function coffeeDiagram(type) {
+  const w = 80, h = 100;
+  // Colors
+  const C = {
+    espresso: '#3a1a0a',
+    milk: '#f0e0c8',
+    foam: '#f8f0e8',
+    water: '#c8dce8',
+    cream: '#fffaf0',
+    cup: '#e8e0d0',
+    stroke: '#8a6a50',
+    whipCream: '#fffdf8'
+  };
+
+  function cup(layers) {
+    // layers: array of {color, pct} from bottom to top, pct = fraction of fill
+    const cupX = 10, cupW = 60, cupH = 72, cupY = 18;
+    const handleX = cupX + cupW;
+    let svgLayers = '';
+    let y = cupY + cupH;
+    for (const l of layers) {
+      const lh = cupH * l.pct;
+      y -= lh;
+      svgLayers += `<rect x="${cupX+2}" y="${y}" width="${cupW-4}" height="${lh}" fill="${l.color}" />`;
+    }
+    // label each layer
+    let labelY = cupY + cupH;
+    let labelLines = '';
+    for (const l of layers) {
+      const lh = cupH * l.pct;
+      labelY -= lh;
+      if (l.label && lh > 8) {
+        labelLines += `<text x="${cupX + cupW/2}" y="${labelY + lh/2 + 3.5}" text-anchor="middle" font-size="7" fill="${l.labelColor||'#3a1a0a'}" font-family="system-ui">${l.label}</text>`;
+      }
+    }
+    return `
+      <rect x="${cupX+2}" y="${cupY}" width="${cupW-4}" height="${cupH}" rx="4" fill="${C.cup}" stroke="${C.stroke}" stroke-width="1.5"/>
+      ${svgLayers}
+      ${labelLines}
+      <rect x="${cupX+2}" y="${cupY}" width="${cupW-4}" height="${cupH}" rx="4" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="${cupX}" y="${cupY+cupH}" width="${cupW}" height="6" rx="2" fill="${C.stroke}"/>
+      <path d="M${handleX} ${cupY+20} Q${handleX+14} ${cupY+20} ${handleX+14} ${cupY+36} Q${handleX+14} ${cupY+52} ${handleX} ${cupY+52}" fill="none" stroke="${C.stroke}" stroke-width="2"/>
+    `;
+  }
+
+  const diagrams = {
+    espresso: cup([
+      {color: C.espresso, pct: 0.35, label: 'Espresso', labelColor: '#f0e0c8'},
+      {color: 'none', pct: 0.65}
+    ]),
+    doppio: cup([
+      {color: C.espresso, pct: 0.65, label: 'Double Shot', labelColor: '#f0e0c8'},
+      {color: 'none', pct: 0.35}
+    ]),
+    americano: cup([
+      {color: C.espresso, pct: 0.15, label: 'Shot', labelColor: '#f0e0c8'},
+      {color: C.water, pct: 0.75, label: 'Hot Water', labelColor: '#3a4a5a'},
+      {color: 'none', pct: 0.10}
+    ]),
+    cappuccino: cup([
+      {color: C.espresso, pct: 0.28, label: 'Espresso', labelColor: '#f0e0c8'},
+      {color: C.milk, pct: 0.30, label: 'Milk', labelColor: '#3a1a0a'},
+      {color: C.foam, pct: 0.30, label: 'Foam', labelColor: '#8a6a50'},
+      {color: 'none', pct: 0.12}
+    ]),
+    latte: cup([
+      {color: C.espresso, pct: 0.15, label: 'Shot', labelColor: '#f0e0c8'},
+      {color: C.milk, pct: 0.75, label: 'Steamed Milk', labelColor: '#3a1a0a'},
+      {color: C.foam, pct: 0.08, label: 'Foam', labelColor: '#8a6a50'},
+      {color: 'none', pct: 0.02}
+    ]),
+    macchiato: cup([
+      {color: C.espresso, pct: 0.55, label: 'Espresso', labelColor: '#f0e0c8'},
+      {color: C.foam, pct: 0.15, label: 'Foam', labelColor: '#8a6a50'},
+      {color: 'none', pct: 0.30}
+    ]),
+    flatwhite: cup([
+      {color: C.espresso, pct: 0.25, label: '2 Shots', labelColor: '#f0e0c8'},
+      {color: C.milk, pct: 0.68, label: 'Steamed Milk', labelColor: '#3a1a0a'},
+      {color: C.foam, pct: 0.05, label: '', labelColor: '#8a6a50'},
+      {color: 'none', pct: 0.02}
+    ]),
+    lungo: cup([
+      {color: C.espresso, pct: 0.55, label: 'Lungo Shot', labelColor: '#f0e0c8'},
+      {color: 'none', pct: 0.45}
+    ]),
+    irish: cup([
+      {color: C.espresso, pct: 0.20, label: 'Coffee', labelColor: '#f0e0c8'},
+      {color: '#7a3a10', pct: 0.45, label: 'Whiskey+Sugar', labelColor: '#f0e0c8'},
+      {color: C.whipCream, pct: 0.25, label: 'Cream Float', labelColor: '#8a6a50'},
+      {color: 'none', pct: 0.10}
+    ]),
+  };
+
+  const d = diagrams[type] || '';
+  return `<svg viewBox="0 0 ${w} ${h}" width="${Math.round(w*1.5)}" height="${Math.round(h*1.5)}" xmlns="http://www.w3.org/2000/svg">${d}</svg>`;
+}
+
+const COFFEE_DIAGRAM_MAP = {
+  'espresso': 'espresso',
+  'double espresso': 'doppio',
+  'americano': 'americano',
+  'cappuccino': 'cappuccino',
+  'latte': 'latte',
+  'macchiato': 'macchiato',
+  'flat white': 'flatwhite',
+  'lungo': 'lungo',
+  'irish': 'irish',
+};
+
+function getCoffeeDiagram(q) {
+  const ql = q.toLowerCase();
+  for (const [key, type] of Object.entries(COFFEE_DIAGRAM_MAP)) {
+    if (ql.includes(key)) return coffeeDiagram(type);
+  }
+  return '';
+}
+
+
+// ── COCKTAIL DIAGRAMS ──
+function cocktailDiagram(name) {
+  const n = name.toLowerCase();
+
+  // Color palette
+  const C = {
+    gin:      '#e8f4e8',
+    campari:  '#c0392b',
+    vermouth: '#8b4513',
+    bourbon:  '#8B4513',
+    rum:      '#d4a057',
+    tequila:  '#f5e642',
+    vodka:    '#e8f0f8',
+    cognac:   '#a0522d',
+    champagne:'#f5e642',
+    prosecco: '#f5e880',
+    aperol:   '#e8621a',
+    espresso: '#2c1008',
+    coffee:   '#3a1a0a',
+    cranberry:'#8b0000',
+    lime:     '#c8e860',
+    lemon:    '#f8e840',
+    soda:     '#d8f0f8',
+    ginger:   '#c8d870',
+    peach:    '#f8c890',
+    passion:  '#f8a820',
+    cassis:   '#4a0a4a',
+    ice:      'rgba(200,230,245,0.7)',
+    iceStroke:'rgba(150,200,230,0.9)',
+    glass:    'rgba(200,220,240,0.15)',
+    glassStroke:'rgba(180,210,235,0.8)',
+    cream:    '#fffaf0',
+    foam:     '#f8f0e0',
+    garnish:  '#2d8a20',
+  };
+
+  function rocksGlass(layers, ice='cube', garnish='') {
+    // Rocks glass: short, wide, slight taper
+    const gx=8, gy=15, gw=74, gh=70, btm=10;
+    let svg = `
+      <polygon points="${gx},${gy} ${gx+gw},${gy} ${gx+gw-btm},${gy+gh} ${gx+btm},${gy+gh}" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    // Fill layers bottom to top
+    let y = gy + gh;
+    const innerW = (x) => gw - 2*btm + (2*btm*(gy+gh-x)/gh);
+    const innerX = (x) => gx + btm - (btm*(gy+gh-x)/gh);
+    for (const l of layers) {
+      const lh = gh * l.pct;
+      const topY = y - lh;
+      const bW = innerW(y); const bX = innerX(y);
+      const tW = innerW(topY); const tX = innerX(topY);
+      svg += `<polygon points="${bX},${y} ${bX+bW},${y} ${tX+tW},${topY} ${tX},${topY}" fill="${l.color}" opacity="0.85"/>`;
+      if (l.label && lh > 10) svg += `<text x="${gx+gw/2}" y="${topY+lh/2+3}" text-anchor="middle" font-size="7" fill="${l.labelColor||'#fff'}" font-family="system-ui" font-weight="500">${l.label}</text>`;
+      y = topY;
+    }
+    // Glass outline on top
+    svg += `<polygon points="${gx},${gy} ${gx+gw},${gy} ${gx+gw-btm},${gy+gh} ${gx+btm},${gy+gh}" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    // Ice
+    if (ice === 'cube') {
+      svg += `<rect x="18" y="52" width="20" height="20" rx="3" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/><line x1="18" y1="58" x2="28" y2="52" stroke="${C.iceStroke}" stroke-width="0.5"/>`;
+    } else if (ice === 'cubes') {
+      svg += `<rect x="14" y="55" width="16" height="16" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+      svg += `<rect x="32" y="50" width="16" height="16" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+      svg += `<rect x="52" y="56" width="14" height="14" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+    } else if (ice === 'crushed') {
+      for (let i=0; i<8; i++) {
+        const cx = 15 + (i%4)*16, cy = 55 + Math.floor(i/4)*10;
+        svg += `<polygon points="${cx},${cy+6} ${cx+8},${cy} ${cx+12},${cy+5} ${cx+6},${cy+10}" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="0.5"/>`;
+      }
+    }
+    // Garnish
+    svg += garnishSVG(garnish, 'rocks');
+    return svg;
+  }
+
+  function highballGlass(layers, ice='cubes', garnish='') {
+    const gx=25, gy=8, gw=40, gh=84, btm=3;
+    let svg = `<polygon points="${gx},${gy} ${gx+gw},${gy} ${gx+gw-btm},${gy+gh} ${gx+btm},${gy+gh}" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    let y = gy + gh;
+    for (const l of layers) {
+      const lh = gh * l.pct;
+      const topY = y - lh;
+      const fracB = (y - gy) / gh, fracT = (topY - gy) / gh;
+      const bW = gw - 2*btm*fracB, tW = gw - 2*btm*fracT;
+      const bX = gx + btm*fracB, tX = gx + btm*fracT;
+      svg += `<polygon points="${bX},${y} ${bX+bW},${y} ${tX+tW},${topY} ${tX},${topY}" fill="${l.color}" opacity="0.85"/>`;
+      if (l.label && lh > 10) svg += `<text x="${gx+gw/2}" y="${topY+lh/2+3}" text-anchor="middle" font-size="6.5" fill="${l.labelColor||'#fff'}" font-family="system-ui">${l.label}</text>`;
+      y = topY;
+    }
+    svg += `<polygon points="${gx},${gy} ${gx+gw},${gy} ${gx+gw-btm},${gy+gh} ${gx+btm},${gy+gh}" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    if (ice === 'cubes') {
+      svg += `<rect x="29" y="55" width="13" height="13" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+      svg += `<rect x="46" y="50" width="12" height="12" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+    }
+    svg += garnishSVG(garnish, 'highball');
+    return svg;
+  }
+
+  function martiniGlass(layers, garnish='') {
+    // V-shape martini glass
+    let svg = `
+      <polygon points="45,10 90,10 45,68" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>
+      <polygon points="0,10 45,10 45,68" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    // Fill from bottom of V
+    let filled = 0;
+    for (const l of [...layers].reverse()) {
+      const lh = 58 * l.pct;
+      const topFrac = filled + l.pct;
+      const botFrac = filled;
+      const botW = 90 * botFrac, topW = 90 * topFrac;
+      const botY = 68 - 58 * botFrac, topY = 68 - 58 * topFrac;
+      svg += `<polygon points="${45 - topW/2},${topY} ${45 + topW/2},${topY} ${45 + botW/2},${botY} ${45 - botW/2},${botY}" fill="${l.color}" opacity="0.85"/>`;
+      if (l.label && lh > 8) svg += `<text x="45" y="${botY - lh/2 + 3}" text-anchor="middle" font-size="7" fill="${l.labelColor||'#fff'}" font-family="system-ui">${l.label}</text>`;
+      filled += l.pct;
+    }
+    svg += `<polygon points="0,10 90,10 45,68" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    // Stem
+    svg += `<line x1="45" y1="68" x2="45" y2="92" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += `<line x1="30" y1="92" x2="60" y2="92" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += garnishSVG(garnish, 'martini');
+    return svg;
+  }
+
+  function coupeGlass(layers, garnish='') {
+    let svg = `<path d="M5,20 Q5,70 45,72 Q85,70 85,20 Z" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    let y = 71;
+    for (const l of layers) {
+      const lh = 50 * l.pct;
+      svg += `<rect x="5" y="${y-lh}" width="80" height="${lh}" fill="${l.color}" opacity="0.85" clip-path="url(#coupeClip)"/>`;
+      if (l.label && lh > 8) svg += `<text x="45" y="${y - lh/2 + 3}" text-anchor="middle" font-size="7" fill="${l.labelColor||'#fff'}" font-family="system-ui">${l.label}</text>`;
+      y -= lh;
+    }
+    svg += `<path d="M5,20 Q5,70 45,72 Q85,70 85,20 Z" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    svg += `<line x1="45" y1="72" x2="45" y2="92" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += `<line x1="30" y1="92" x2="60" y2="92" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += garnishSVG(garnish, 'coupe');
+    return svg;
+  }
+
+  function fluteGlass(layers, garnish='') {
+    const gx=32, gy=5, gw=26, gh=82;
+    let svg = `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="4" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    let y = gy + gh;
+    for (const l of layers) {
+      const lh = gh * l.pct;
+      svg += `<rect x="${gx+2}" y="${y-lh}" width="${gw-4}" height="${lh}" fill="${l.color}" opacity="0.85"/>`;
+      if (l.label && lh > 10) svg += `<text x="${gx+gw/2}" y="${y-lh/2+3}" text-anchor="middle" font-size="6" fill="${l.labelColor||'#fff'}" font-family="system-ui">${l.label}</text>`;
+      y -= lh;
+    }
+    // Bubbles
+    svg += `<circle cx="40" cy="75" r="1.5" fill="rgba(255,255,255,0.6)"/><circle cx="50" cy="60" r="1" fill="rgba(255,255,255,0.6)"/><circle cx="44" cy="45" r="1.5" fill="rgba(255,255,255,0.6)"/>`;
+    svg += `<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="4" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    svg += `<line x1="45" y1="${gy+gh}" x2="45" y2="95" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += `<line x1="32" y1="95" x2="58" y2="95" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += garnishSVG(garnish, 'flute');
+    return svg;
+  }
+
+  function wineGlass(layers, ice='cubes', garnish='') {
+    let svg = `<path d="M15,15 Q10,55 45,65 Q80,55 75,15 Z" fill="${C.glass}" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    let y = 64;
+    for (const l of layers) {
+      const lh = 48 * l.pct;
+      svg += `<rect x="15" y="${y-lh}" width="60" height="${lh}" fill="${l.color}" opacity="0.85"/>`;
+      if (l.label && lh > 8) svg += `<text x="45" y="${y-lh/2+3}" text-anchor="middle" font-size="7" fill="${l.labelColor||'#fff'}" font-family="system-ui">${l.label}</text>`;
+      y -= lh;
+    }
+    svg += `<path d="M15,15 Q10,55 45,65 Q80,55 75,15 Z" fill="none" stroke="${C.glassStroke}" stroke-width="1.5"/>`;
+    if (ice === 'cubes') {
+      svg += `<rect x="20" y="45" width="14" height="14" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+      svg += `<rect x="56" y="42" width="13" height="13" rx="2" fill="${C.ice}" stroke="${C.iceStroke}" stroke-width="1"/>`;
+    }
+    svg += `<line x1="45" y1="65" x2="45" y2="88" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += `<line x1="30" y1="88" x2="60" y2="88" stroke="${C.glassStroke}" stroke-width="2"/>`;
+    svg += garnishSVG(garnish, 'wine');
+    return svg;
+  }
+
+  function garnishSVG(type, glassType) {
+    if (!type) return '';
+    if (type === 'orange_peel') {
+      const x = glassType === 'martini' ? 72 : glassType === 'rocks' ? 68 : 70;
+      const y = glassType === 'martini' ? 8 : 14;
+      return `<path d="M${x},${y} Q${x+8},${y-6} ${x+14},${y+2}" stroke="#e8820a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    }
+    if (type === 'olive') {
+      return `<ellipse cx="72" cy="8" rx="5" ry="7" fill="#4a7a20" stroke="#2d5a10" stroke-width="1"/>
+              <ellipse cx="72" cy="8" rx="2" ry="2.5" fill="#e85020"/>
+              <line x1="72" y1="1" x2="72" y2="18" stroke="#8b6914" stroke-width="1"/>`;
+    }
+    if (type === 'lime_wedge') {
+      const x = glassType === 'highball' ? 52 : 62;
+      const y = glassType === 'highball' ? 10 : 16;
+      return `<path d="M${x},${y} L${x+14},${y-8} L${x+18},${y+2} Z" fill="#5ab520" stroke="#3a8510" stroke-width="1"/>
+              <line x1="${x}" y1="${y}" x2="${x+18}" y2="${y+2}" stroke="#3a8510" stroke-width="0.5"/>`;
+    }
+    if (type === 'lemon_twist') {
+      return `<path d="M68,8 Q76,4 80,12" stroke="#e8d020" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    }
+    if (type === 'mint') {
+      const x = glassType === 'highball' ? 38 : 35;
+      return `<path d="M${x},6 Q${x+4},2 ${x+8},6 Q${x+10},2 ${x+14},5" stroke="#2d9a20" stroke-width="1.5" fill="none"/>
+              <path d="M${x+2},5 Q${x+5},1 ${x+9},4" stroke="#2d9a20" stroke-width="1" fill="none"/>
+              <line x1="${x+8}" y1="8" x2="${x+8}" y2="18" stroke="#4ab530" stroke-width="1"/>`;
+    }
+    if (type === 'cherry') {
+      return `<circle cx="72" cy="16" r="5" fill="#8b0a0a" stroke="#600808" stroke-width="1"/>
+              <path d="M72,11 Q78,5 74,2" stroke="#2d6010" stroke-width="1.2" fill="none"/>`;
+    }
+    if (type === 'salt_rim') {
+      const gx = glassType === 'rocks' ? 8 : glassType === 'highball' ? 25 : 15;
+      const gw = glassType === 'rocks' ? 74 : glassType === 'highball' ? 40 : 60;
+      const gy = glassType === 'rocks' ? 15 : 8;
+      return `<rect x="${gx}" y="${gy-3}" width="${gw}" height="4" rx="2" fill="rgba(255,255,255,0.5)" stroke="rgba(255,255,255,0.7)" stroke-width="0.5"/>`;
+    }
+    if (type === 'passion_fruit') {
+      return `<circle cx="70" cy="10" r="8" fill="#e8a020" stroke="#c07010" stroke-width="1"/>
+              <circle cx="70" cy="10" r="4" fill="#f8c840"/>
+              <line x1="66" y1="10" x2="74" y2="10" stroke="#c07010" stroke-width="0.5"/>
+              <line x1="70" y1="6" x2="70" y2="14" stroke="#c07010" stroke-width="0.5"/>`;
+    }
+    if (type === 'coffee_beans') {
+      return `<ellipse cx="68" cy="10" rx="4" ry="5" fill="#2c1008" stroke="#1a0805" stroke-width="0.5"/>
+              <line x1="68" y1="5" x2="68" y2="15" stroke="#1a0805" stroke-width="0.5"/>
+              <ellipse cx="76" cy="8" rx="3.5" ry="4.5" fill="#2c1008" stroke="#1a0805" stroke-width="0.5"/>`;
+    }
+    if (type === 'grapefruit') {
+      return `<circle cx="72" cy="12" r="8" fill="#f08030" stroke="#c06020" stroke-width="1"/>
+              <line x1="64" y1="12" x2="80" y2="12" stroke="#c06020" stroke-width="0.5"/>
+              <line x1="72" y1="4" x2="72" y2="20" stroke="#c06020" stroke-width="0.5"/>`;
+    }
+    if (type === 'orange_slice') {
+      return `<circle cx="70" cy="10" r="9" fill="#f08020" stroke="#c06010" stroke-width="1"/>
+              <circle cx="70" cy="10" r="5" fill="#f8c060"/>
+              <line x1="70" y1="1" x2="70" y2="10" stroke="#c06010" stroke-width="0.5"/>
+              <line x1="61" y1="10" x2="70" y2="10" stroke="#c06010" stroke-width="0.5"/>`;
+    }
+    return '';
+  }
+
+  // ── DEFINE EACH COCKTAIL ──
+  const diagrams = {
+    'negroni': () => rocksGlass([
+      {color:C.campari, pct:0.35, label:'Campari', labelColor:'#fff'},
+      {color:C.vermouth, pct:0.30, label:'Vermouth', labelColor:'#f0d0b0'},
+      {color:C.gin, pct:0.30, label:'Gin', labelColor:'#2a6a2a'},
+    ], 'cube', 'orange_peel'),
+
+    "otto's negroni": () => rocksGlass([
+      {color:C.campari, pct:0.35, label:'Campari', labelColor:'#fff'},
+      {color:C.vermouth, pct:0.30, label:"Otto's", labelColor:'#f0d0b0'},
+      {color:C.gin, pct:0.30, label:'Gin', labelColor:'#2a6a2a'},
+    ], 'cube', 'orange_peel'),
+
+    'espresso martini': () => martiniGlass([
+      {color:C.espresso, pct:0.70, label:'Espresso + Vodka', labelColor:'#f0d0b0'},
+      {color:C.foam, pct:0.15, label:'Foam', labelColor:'#8a6a50'},
+    ], 'coffee_beans'),
+
+    'aperol spritz': () => wineGlass([
+      {color:C.prosecco, pct:0.50, label:'Prosecco', labelColor:'#3a3a10'},
+      {color:C.aperol, pct:0.38, label:'Aperol', labelColor:'#fff'},
+      {color:'rgba(200,230,240,0.5)', pct:0.08, label:'Soda', labelColor:'#3a4a5a'},
+    ], 'cubes', 'orange_slice'),
+
+    'gin & tonic': () => highballGlass([
+      {color:'rgba(200,230,200,0.4)', pct:0.28, label:'Gin', labelColor:'#2a5a2a'},
+      {color:C.soda, pct:0.62, label:'Tonic', labelColor:'#2a4a5a'},
+    ], 'cubes', 'lime_wedge'),
+
+    'old fashioned': () => rocksGlass([
+      {color:C.bourbon, pct:0.65, label:'Bourbon', labelColor:'#f0d0b0'},
+    ], 'cube', 'orange_peel'),
+
+    'margarita': () => rocksGlass([
+      {color:C.tequila, pct:0.40, label:'Tequila', labelColor:'#3a3a10'},
+      {color:'rgba(200,230,200,0.6)', pct:0.35, label:'Cointreau+Lime', labelColor:'#2a5a2a'},
+    ], 'cubes', 'salt_rim'),
+
+    'mojito': () => highballGlass([
+      {color:C.rum, pct:0.22, label:'Rum', labelColor:'#3a1a0a'},
+      {color:'rgba(200,230,200,0.5)', pct:0.65, label:'Lime + Soda', labelColor:'#2a5a2a'},
+    ], 'crushed', 'mint'),
+
+    'daiquiri': () => coupeGlass([
+      {color:C.rum, pct:0.55, label:'Rum', labelColor:'#f0d0b0'},
+      {color:'rgba(200,230,180,0.6)', pct:0.35, label:'Lime + Syrup', labelColor:'#2a5a2a'},
+    ], 'lime_wedge'),
+
+    'cosmopolitan': () => martiniGlass([
+      {color:C.cranberry, pct:0.75, label:'Vodka + Cointreau + Cranberry', labelColor:'#f0d0b0'},
+    ], 'orange_peel'),
+
+    'manhattan': () => coupeGlass([
+      {color:C.bourbon, pct:0.65, label:'Rye + Vermouth', labelColor:'#f0d0b0'},
+    ], 'cherry'),
+
+    'whiskey sour': () => rocksGlass([
+      {color:C.bourbon, pct:0.45, label:'Bourbon', labelColor:'#f0d0b0'},
+      {color:'rgba(240,230,180,0.7)', pct:0.35, label:'Lemon + Syrup', labelColor:'#3a3a10'},
+      {color:C.foam, pct:0.12, label:'Foam', labelColor:'#8a6a50'},
+    ], 'cubes', 'cherry'),
+
+    'dry martini': () => martiniGlass([
+      {color:C.gin, pct:0.82, label:'Gin + Vermouth', labelColor:'#2a5a2a'},
+    ], 'olive'),
+
+    'french 75': () => fluteGlass([
+      {color:C.gin, pct:0.25, label:'Gin+Lemon', labelColor:'#2a5a2a'},
+      {color:C.champagne, pct:0.68, label:'Champagne', labelColor:'#3a3a10'},
+    ], 'lemon_twist'),
+
+    "dark & stormy": () => highballGlass([
+      {color:C.rum, pct:0.28, label:'Dark Rum', labelColor:'#f0d0b0'},
+      {color:C.ginger, pct:0.62, label:'Ginger Beer', labelColor:'#3a4a10'},
+    ], 'cubes', 'lime_wedge'),
+
+    'penicillin': () => rocksGlass([
+      {color:'#c8a870', pct:0.55, label:'Scotch + Honey Ginger', labelColor:'#3a2a10'},
+      {color:'#708090', pct:0.12, label:'Islay Float', labelColor:'#f0f0f0'},
+    ], 'cubes', 'grapefruit'),
+
+    'paloma': () => highballGlass([
+      {color:C.tequila, pct:0.25, label:'Tequila', labelColor:'#3a3a10'},
+      {color:'#f8c080', pct:0.65, label:'Grapefruit Soda', labelColor:'#3a2a10'},
+    ], 'cubes', 'grapefruit'),
+
+    'sidecar': () => coupeGlass([
+      {color:C.cognac, pct:0.55, label:'Cognac', labelColor:'#f0d0b0'},
+      {color:'rgba(240,220,160,0.7)', pct:0.35, label:'Cointreau + Lemon', labelColor:'#3a3a10'},
+    ], 'lemon_twist'),
+
+    'bramble': () => rocksGlass([
+      {color:C.gin, pct:0.35, label:'Gin + Lemon', labelColor:'#2a5a2a'},
+      {color:'#6a1060', pct:0.28, label:'Crème de Mûre', labelColor:'#f0d0f0'},
+    ], 'crushed', 'lime_wedge'),
+
+    'tom collins': () => highballGlass([
+      {color:C.gin, pct:0.25, label:'Gin + Lemon', labelColor:'#2a5a2a'},
+      {color:C.soda, pct:0.65, label:'Soda', labelColor:'#2a4a5a'},
+    ], 'cubes', 'lime_wedge'),
+
+    'porn star martini': () => martiniGlass([
+      {color:C.passion, pct:0.80, label:'Vodka + Passoa + Passion fruit', labelColor:'#3a2a10'},
+    ], 'passion_fruit'),
+
+    'kir royale': () => fluteGlass([
+      {color:'#4a0a4a', pct:0.18, label:'Cassis', labelColor:'#f0d0f0'},
+      {color:C.champagne, pct:0.75, label:'Champagne', labelColor:'#3a3a10'},
+    ], ''),
+
+    'bellini': () => fluteGlass([
+      {color:C.peach, pct:0.35, label:'Peach', labelColor:'#3a2a10'},
+      {color:C.prosecco, pct:0.58, label:'Prosecco', labelColor:'#3a3a10'},
+    ], ''),
+
+    'clover club': () => coupeGlass([
+      {color:'#d06080', pct:0.65, label:'Gin + Raspberry + Lemon', labelColor:'#fff'},
+      {color:C.foam, pct:0.20, label:'Foam', labelColor:'#8a6a50'},
+    ], ''),
+
+    'athenian spritz': () => wineGlass([
+      {color:C.prosecco, pct:0.35, label:'Prosecco', labelColor:'#3a3a10'},
+      {color:'#d4c8a0', pct:0.45, label:"Otto's Vermouth 2.5oz", labelColor:'#3a2a10'},
+      {color:C.soda, pct:0.18, label:'Tonic', labelColor:'#2a4a5a'},
+    ], 'cubes', 'orange_slice'),
+
+    'pomegranate margarita': () => coupeGlass([
+      {color:C.tequila, pct:0.30, label:'Tequila', labelColor:'#3a3a10'},
+      {color:'rgba(240,220,160,0.7)', pct:0.18, label:'Cointreau+Lime', labelColor:'#3a3a10'},
+      {color:'#c03060', pct:0.32, label:'Pomegranate', labelColor:'#fff'},
+    ], 'salt_rim'),
+  };
+
+  const key = Object.keys(diagrams).find(k => n.includes(k));
+  if (!key) return '';
+
+  const svgContent = diagrams[key]();
+  return `<svg viewBox="0 0 90 100" width="120" height="130" xmlns="http://www.w3.org/2000/svg">${svgContent}</svg>`;
+}
+
+
+// ── GLASSWARE DIAGRAMS ──
+function glasswareDiagram(q) {
+  const ql = q.toLowerCase();
+
+  const C = {
+    glass: 'rgba(180,210,235,0.15)',
+    stroke: 'rgba(180,210,235,0.9)',
+    fill: 'rgba(120,180,220,0.25)',
+    label: '#a0c0d8',
+  };
+
+  function label(text) {
+    return `<text x="45" y="97" text-anchor="middle" font-size="8" fill="${C.label}" font-family="system-ui" letter-spacing="0.05em">${text}</text>`;
+  }
+
+  const glasses = {
+    rocks: () => `
+      <polygon points="8,18 82,18 72,82 18,82" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="8,18 82,18 72,82 18,82" fill="${C.fill}"/>
+      <polygon points="8,18 82,18 72,82 18,82" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="8" y="82" width="74" height="5" rx="2" fill="${C.stroke}"/>
+      ${label('Rocks / Old Fashioned')}`,
+
+    highball: () => `
+      <polygon points="22,5 68,5 64,88 26,88" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="22,5 68,5 64,88 26,88" fill="${C.fill}"/>
+      <polygon points="22,5 68,5 64,88 26,88" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="22" y="88" width="46" height="4" rx="2" fill="${C.stroke}"/>
+      ${label('Highball')}`,
+
+    martini: () => `
+      <polygon points="0,8 90,8 45,65" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="0,8 90,8 45,65" fill="${C.fill}"/>
+      <polygon points="0,8 90,8 45,65" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="45" y1="65" x2="45" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      <line x1="28" y1="88" x2="62" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      ${label('Martini')}`,
+
+    coupe: () => `
+      <path d="M5,18 Q5,68 45,70 Q85,68 85,18 Z" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <path d="M5,18 Q5,68 45,70 Q85,68 85,18 Z" fill="${C.fill}"/>
+      <path d="M5,18 Q5,68 45,70 Q85,68 85,18 Z" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="45" y1="70" x2="45" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      <line x1="28" y1="88" x2="62" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      ${label('Coupe')}`,
+
+    flute: () => `
+      <rect x="30" y="5" width="30" height="80" rx="4" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="30" y="5" width="30" height="80" rx="4" fill="${C.fill}"/>
+      <rect x="30" y="5" width="30" height="80" rx="4" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="45" y1="85" x2="45" y2="93" stroke="${C.stroke}" stroke-width="2"/>
+      <line x1="30" y1="93" x2="60" y2="93" stroke="${C.stroke}" stroke-width="2"/>
+      <circle cx="38" cy="70" r="1.5" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="48" cy="55" r="1" fill="rgba(255,255,255,0.5)"/>
+      <circle cx="42" cy="40" r="1.5" fill="rgba(255,255,255,0.5)"/>
+      ${label('Champagne Flute')}`,
+
+    wine: () => `
+      <path d="M15,12 Q10,55 45,65 Q80,55 75,12 Z" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <path d="M15,12 Q10,55 45,65 Q80,55 75,12 Z" fill="${C.fill}"/>
+      <path d="M15,12 Q10,55 45,65 Q80,55 75,12 Z" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="45" y1="65" x2="45" y2="85" stroke="${C.stroke}" stroke-width="2"/>
+      <line x1="28" y1="85" x2="62" y2="85" stroke="${C.stroke}" stroke-width="2"/>
+      ${label('Wine Glass')}`,
+
+    shot: () => `
+      <polygon points="28,15 62,15 58,78 32,78" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="28,15 62,15 58,78 32,78" fill="${C.fill}"/>
+      <polygon points="28,15 62,15 58,78 32,78" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="28" y="78" width="34" height="4" rx="2" fill="${C.stroke}"/>
+      ${label('Shot Glass')}`,
+
+    copa: () => `
+      <path d="M8,8 Q5,60 45,72 Q85,60 82,8 Z" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <path d="M8,8 Q5,60 45,72 Q85,60 82,8 Z" fill="${C.fill}"/>
+      <path d="M8,8 Q5,60 45,72 Q85,60 82,8 Z" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="45" y1="72" x2="45" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      <line x1="28" y1="88" x2="62" y2="88" stroke="${C.stroke}" stroke-width="2"/>
+      ${label('Copa / Balloon Glass')}`,
+
+    collins: () => `
+      <polygon points="20,5 70,5 66,90 24,90" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="20,5 70,5 66,90 24,90" fill="${C.fill}"/>
+      <polygon points="20,5 70,5 66,90 24,90" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="20" y="90" width="50" height="4" rx="2" fill="${C.stroke}"/>
+      ${label('Collins Glass')}`,
+
+    pint: () => `
+      <polygon points="18,5 72,5 78,90 12,90" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="18,5 72,5 78,90 12,90" fill="${C.fill}"/>
+      <polygon points="18,5 72,5 78,90 12,90" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <rect x="12" y="90" width="66" height="4" rx="2" fill="${C.stroke}"/>
+      <circle cx="35" cy="70" r="2" fill="rgba(255,255,255,0.4)"/>
+      <circle cx="50" cy="50" r="1.5" fill="rgba(255,255,255,0.4)"/>
+      <circle cx="42" cy="35" r="2" fill="rgba(255,255,255,0.4)"/>
+      <circle cx="58" cy="60" r="1.5" fill="rgba(255,255,255,0.4)"/>
+      ${label('Pint Glass')}`,
+
+    jigger: () => `
+      <polygon points="20,5 70,5 45,50" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="20,5 70,5 45,50" fill="${C.fill}"/>
+      <polygon points="20,5 70,5 45,50" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="45,50 70,95 20,95" fill="${C.glass}" stroke="${C.stroke}" stroke-width="1.5"/>
+      <polygon points="45,50 70,95 20,95" fill="${C.fill}"/>
+      <polygon points="45,50 70,95 20,95" fill="none" stroke="${C.stroke}" stroke-width="1.5"/>
+      <line x1="18" y1="5" x2="18" y2="95" stroke="${C.stroke}" stroke-width="0.5" stroke-dasharray="2,3"/>
+      <text x="10" y="30" font-size="6" fill="${C.label}" font-family="system-ui">2oz</text>
+      <text x="10" y="50" font-size="6" fill="${C.label}" font-family="system-ui">1oz</text>
+      <text x="10" y="75" font-size="6" fill="${C.label}" font-family="system-ui">0.5</text>
+      ${label('Jigger')}`,
+  };
+
+  // Map question keywords to glass types
+  if (ql.includes('martini') && !ql.includes('espresso')) return wrap(glasses.martini());
+  if (ql.includes('coupe')) return wrap(glasses.coupe());
+  if (ql.includes('flute') || ql.includes('champagne glass')) return wrap(glasses.flute());
+  if (ql.includes('rocks') || ql.includes('old fashioned glass') || ql.includes('lowball') || ql.includes('negroni') || ql.includes('old fashioned')) return wrap(glasses.rocks());
+  if (ql.includes('highball')) return wrap(glasses.highball());
+  if (ql.includes('copa') || ql.includes('balloon')) return wrap(glasses.copa());
+  if (ql.includes('wine glass') || ql.includes('spritz')) return wrap(glasses.wine());
+  if (ql.includes('shot')) return wrap(glasses.shot());
+  if (ql.includes('collins')) return wrap(glasses.collins());
+  if (ql.includes('jigger')) return wrap(glasses.jigger());
+  if (ql.includes('espresso martini')) return wrap(glasses.martini());
+  if (ql.includes('margarita')) return wrap(glasses.rocks());
+  if (ql.includes('manhattan')) return wrap(glasses.coupe());
+  if (ql.includes('whiskey sour')) return wrap(glasses.rocks());
+  if (ql.includes('french 75')) return wrap(glasses.flute());
+  if (ql.includes('beer')) return wrap(glasses.pint());
+  return '';
+
+  function wrap(svg) {
+    return `<svg viewBox="0 0 90 100" width="120" height="130" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`;
+  }
+}
+
+const COCKTAIL_STEPS = {"Negroni": ["Add ice to rocks glass", "1oz Gin", "1oz Campari", "1oz Sweet Vermouth", "Stir 30 sec", "Strain over large ice cube", "Orange peel garnish"], "Espresso Martini": ["Chill martini glass", "0.25oz Sugar syrup into shaker", "0.75oz Kahlúa", "1oz Fresh espresso", "1.75oz Vodka", "Shake hard with ice", "Double strain into glass", "3 coffee beans on foam"], "Aperol Spritz": ["Fill wine glass with ice", "3oz Prosecco", "2oz Aperol", "Splash soda water", "Orange slice garnish"], "Gin & Tonic": ["Fill highball glass with ice", "1.75oz Gin", "5oz Tonic water (pour slowly)", "Gentle stir", "Lime wedge garnish"], "Old Fashioned": ["Add sugar cube + 2 dashes bitters to glass", "Muddle", "Add ice", "2oz Bourbon or Rye", "Stir 30 sec", "Orange peel + cherry garnish"], "Margarita": ["Salt rim rocks glass", "0.75oz Fresh lime juice into shaker", "0.75oz Cointreau", "1.75oz Tequila Blanco", "Shake hard with ice", "Double strain into glass — no floating ice", "Lime wedge garnish"], "Mojito": ["Add mint to glass", "0.5oz Sugar syrup", "0.75oz Lime juice", "Muddle gently", "Fill with crushed ice", "1.75oz White Rum", "Top with soda water", "Gentle lift with bar spoon from bottom — do not stir", "Mint sprig + lime wheel garnish"], "Daiquiri": ["Chill coupe glass", "0.5oz Sugar syrup into shaker", "0.75oz Fresh lime juice", "2oz White Rum", "Shake hard with ice", "Double strain into glass", "Lime wheel garnish"], "Cosmopolitan": ["Chill martini glass", "0.5oz Fresh lime juice into shaker", "1oz Cranberry juice", "0.5oz Cointreau", "1.5oz Citrus Vodka", "Shake with ice", "Double strain into glass", "Flamed orange peel garnish"], "Manhattan": ["Chill coupe glass", "2oz Rye or Bourbon into mixing glass", "1oz Sweet Vermouth", "2 dashes Angostura bitters", "Add ice, stir 30 sec", "Strain into glass", "Maraschino cherry garnish"], "Whiskey Sour": ["0.5oz Sugar syrup into shaker", "0.75oz Fresh lemon juice", "1 egg white", "1.75oz Bourbon", "Dry shake (no ice) first", "Add ice, shake again", "Strain into rocks or coupe", "Orange slice + cherry garnish"], "Dry Martini": ["Chill martini glass", "2.5oz Gin into mixing glass", "0.5oz Dry Vermouth", "Add ice, stir 30–40 sec", "Strain into glass", "Lemon twist or olive garnish"], "French 75": ["Chill champagne flute", "0.25oz Sugar syrup into shaker", "0.5oz Fresh lemon juice", "1oz Gin", "Shake with ice", "Strain into flute", "Top with 2oz Champagne", "Lemon twist garnish"], "Dark & Stormy": ["Fill highball with ice", "2oz Dark Rum (Gosling's)", "0.5oz Fresh lime juice", "4oz Ginger beer", "Lime wedge + candied ginger garnish"], "Penicillin": ["0.75oz Honey-ginger syrup into shaker", "0.75oz Fresh lemon juice", "1.75oz Blended Scotch", "Shake with ice", "Strain over large ice cube", "Float 0.25oz Islay Scotch over back of spoon", "Candied ginger garnish"], "Paloma": ["Salt rim highball glass", "Fill with ice", "0.5oz Fresh lime juice", "Pinch of salt", "1.75oz Tequila Blanco", "3.5oz Grapefruit soda", "Grapefruit wedge garnish"], "Sidecar": ["Sugar rim coupe glass", "0.75oz Fresh lemon juice into shaker", "0.75oz Cointreau", "1.75oz Cognac", "Shake with ice", "Strain into glass", "Orange peel garnish"], "Bramble": ["0.5oz Sugar syrup into shaker", "0.75oz Fresh lemon juice", "1.75oz Gin", "Shake with ice", "Strain over crushed ice in rocks glass", "Drizzle 0.5oz Crème de mûre over top", "Blackberries + lemon slice garnish"], "Tom Collins": ["0.5oz Sugar syrup into shaker", "0.75oz Fresh lemon juice", "1.75oz Gin", "Shake with ice", "Strain into Collins glass over ice", "Top with soda water", "Lemon slice + cherry garnish"], "Porn Star Martini": ["Chill martini glass", "0.5oz Vanilla syrup into shaker", "0.75oz Fresh passion fruit", "0.75oz Passoa", "1.75oz Vanilla Vodka", "Shake with ice", "Double strain into glass", "Passion fruit half garnish", "Serve Prosecco shot on the side"], "Kir Royale": ["Add 0.5oz Crème de cassis to flute first", "Top slowly with 4oz Champagne", "Do not stir"], "Bellini": ["Add 1.75oz White peach purée to flute first", "Top slowly with 3.5oz Prosecco", "Gentle stir only"], "Clover Club": ["0.5oz Sugar syrup into shaker", "0.75oz Fresh lemon juice", "6 fresh raspberries", "1 egg white", "1.75oz Gin", "Dry shake first (no ice)", "Add ice, shake again", "Double strain into coupe", "Fresh raspberries garnish"], "Otto's Negroni": ["Add ice to rocks glass", "1oz Otto's Vermouth", "1oz Campari", "1oz Gin", "Stir 30 sec", "Strain over large ice cube", "Orange peel garnish"], "Athenian Spritz": ["Fill wine glass with ice", "Prosecco", "2.5oz Otto's Vermouth", "Tonic water", "Gentle lift with bar spoon from bottom — do not stir", "Orange slice garnish"], "Pomegranate Margarita": ["Salt rim rocks glass", "0.5oz Agave syrup into shaker", "0.75oz Fresh lime juice", "Pomegranate juice (confirm amount)", "0.5oz Cointreau", "1.5oz Tequila", "Shake with ice", "Double strain into glass — no floating ice"], "Caesar": ["Celery salt rim on highball glass", "Fill with ice", "2 dashes Worcestershire sauce", "2 dashes Tabasco", "Pinch celery salt + pinch pepper", "1.5oz Vodka", "4oz Clamato juice", "Gentle stir", "Celery stalk + lime wedge garnish"]};
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (document.getElementById('quiz-screen').style.display !== 'block') return;
+
+  const key = e.key.toLowerCase();
+  if (key === ' ' || key === 'enter') { e.preventDefault(); flipCard(); }
+  else if (key === 'arrowright') nextCard();
+  else if (key === 'arrowleft') prevCard();
+  else if (state.flipped) {
+    if (key === 'd') srMark('right');
+    else if (key === 's') srMark('unsure');
+    else if (key === 'a') srMark('wrong');
+  }
+});
+
+// ── INIT ──
+initCounts();
+</script>
+</body>
+</html>
